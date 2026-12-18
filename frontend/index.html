@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Contactos</title>
+</head>
+<body>
+  <h1>Contactos</h1>
+
+  <input type="hidden" id="id">
+  Nombre: <input id="nombre">
+  Email: <input id="email">
+  <button onclick="guardar()">Guardar</button>
+
+  <ul id="lista"></ul>
+
+  <script>
+    const API = "http://localhost:3000/api/contactos";
+
+    async function cargar() {
+      const res = await fetch(API);
+      const contactos = await res.json();
+      const lista = document.getElementById("lista");
+      lista.innerHTML = "";
+      for (const c of contactos) {
+        const li = document.createElement("li");
+        li.textContent = c.id + " - " + c.nombre + " - " + c.email + " ";
+
+        const editar = document.createElement("button");
+        editar.textContent = "Editar";
+        editar.onclick = () => {
+          document.getElementById("id").value = c.id;
+          document.getElementById("nombre").value = c.nombre;
+          document.getElementById("email").value = c.email;
+        };
+
+        const borrar = document.createElement("button");
+        borrar.textContent = "Eliminar";
+        borrar.onclick = async () => {
+          await fetch(API + "/" + c.id, { method: "DELETE" });
+          cargar();
+        };
+
+        li.append(editar, borrar);
+        lista.append(li);
+      }
+    }
+
+    async function guardar() {
+      const id = document.getElementById("id").value;
+      const datos = {
+        nombre: document.getElementById("nombre").value,
+        email: document.getElementById("email").value,
+      };
+      await fetch(id ? API + "/" + id : API, {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      });
+      document.getElementById("id").value = "";
+      document.getElementById("nombre").value = "";
+      document.getElementById("email").value = "";
+      cargar();
+    }
+
+    cargar();
+  </script>
+</body>
+</html>
